@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+.screens/
+.emulator.log
+.emu-boot.log
+.scrcpy.log
