@@ -1,6 +1,8 @@
 package com.mobileskydive.app
 
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -12,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 data class Message(val fromUser: Boolean, val text: String)
@@ -30,6 +33,7 @@ fun AssistantScreen() {
         mutableStateListOf(Message(false, "Hi, I'm Skydive. What can I do for you?"))
     }
     var input by remember { mutableStateOf("") }
+    val context = LocalContext.current
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -59,6 +63,13 @@ fun AssistantScreen() {
             Modifier.fillMaxSize().padding(padding).statusBarsPadding().padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            item {
+                // Opens the system "Default assistant" picker so the user can grant that role.
+                Button(
+                    onClick = { context.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Permissions") }
+            }
             items(messages) { m ->
                 Row(
                     Modifier.fillMaxWidth(),
