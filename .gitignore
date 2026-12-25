@@ -8,3 +8,4 @@ local.properties
 .emulator.log
 .emu-boot.log
 .scrcpy.log
+__pycache__/
