@@ -12,20 +12,26 @@ Includes a minimal Kotlin / Jetpack Compose app. Created in [T3 Code](https://t3
 4. `./scripts/run.sh`    build + install + launch on the phone
 5. `./scripts/shot.sh`   screenshot to `.screens/latest.png` (this is how Claude sees the app)
 
-## Phone agent (OpenRouter)
-`agent.sh` gives a task to a GPT model, which looks at the screen and taps/types/scrolls over adb until it is done.
-It takes the phone lock itself and prints the real cost of the run.
+## Claude Code MCP server
+Lets Claude Code use the phone directly: just ask, e.g. "open Settings on my phone and tell me the Android version".
+Needs [uv](https://docs.astral.sh/uv/). Register it once, for every project:
 
 ```
-./scripts/agent.sh "open Settings and tell me the Android version"
-./scripts/agent.sh --max-steps 10 --max-cost 0.02 "..."   # defaults: 25 steps, $0.05
-./scripts/agent.sh --model openai/gpt-6.1-terra "..."     # or set SKYDIVE_MODEL
-./scripts/agent.sh --check                                # test key + model, no phone needed
+claude mcp add -s user phone -- "$PWD/scripts/mcp.sh"
 ```
-Default model: `openai/gpt-6-luna` ($0.10 per 1M tokens in, $0.50 out, checked 2026-12-25).
-Key: `OPENROUTER_API_KEY`, or `~/.config/mobileskydive/openrouter-key` (chmod 600, not in git).
-Each step sends a screenshot and the on-screen text to OpenRouter, so avoid tasks that open private screens.
-Exit codes: 0 done, 1 failed or gave up, 2 setup problem, 3 step or cost limit reached.
+Tools: `look`, `tap`, `tap_sensitive`, `type_text`, `scroll`, `press`, `open_app`, `wait_for`, `release`.
+Code: `scripts/phone_mcp.py` (the tools) and `scripts/phone.py` (adb and the safety rules).
+Tests, no phone needed: `uv run tests/test_phone.py`. After changing the code, reconnect with `/mcp` or start a new session.
+
+- **Approval:** `tap` refuses buttons that look like send, pay, delete and so on. `tap_sensitive` does those and asks you
+  every time, even in bypass mode. Buttons are recognised by their label or id, so an unlabelled one can slip through.
+- **Blocked apps:** banking, payment, password and code apps are never shown or opened.
+  Add more in `~/.config/mobileskydive/blocked-apps`, part of a package name per line.
+- **Passwords:** it does not type into password fields, and Claude never sees the PIN.
+- **Privacy:** what is on the phone screen goes to Anthropic as part of the chat.
+- **Limits:** typing is plain ASCII. Screens that keep updating take about 11s and can only be used by screenshot.
+
+The server takes the phone lock below by itself and lets go after 60s idle, or on `release`.
 
 ## Devices
 Emulator (`./scripts/emu.sh`) is available but heavy on this Mac and has no Google Maps.
